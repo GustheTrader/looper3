@@ -144,7 +144,16 @@ def main():
             except Exception:  # noqa: BLE001
                 pass
     R = pd.DataFrame(rows)
-    out["real_costs"] = {"rows": rows, "median_real_pct": float(R.real_pct.median()), "median_model_pct": float(R.model_pct.median()),
+    if R.empty:                                              # no live quotes (rate limit / market closed): keep the last good check
+        prev = json.loads((OUT / "DECAY_diagnostics.json").read_text()).get("real_costs") if (OUT / "DECAY_diagnostics.json").exists() else None
+        if not prev:
+            raise RuntimeError("no live option quotes and no earlier cost check")
+        prev["note"] = prev.get("note", "") + " | carried over: no live quotes on this run"
+        out["real_costs"] = prev
+        (OUT / "DECAY_diagnostics.json").write_text(json.dumps(out, indent=1, default=float))
+        print("real costs carried over:", prev.get("as_of"))
+        return
+    out["real_costs"] = {"as_of": str(pd.Timestamp.now(tz="America/New_York").date()), "rows": rows, "median_real_pct": float(R.real_pct.median()), "median_model_pct": float(R.model_pct.median()),
                          "ratio_model_to_real": float(R.model_pct.median() / R.real_pct.median()), "cost_scale_applied": sd.COST_SCALE,
                          "note": "one side, % of the spread's mid price, strikes: ATM long / 10-delta short, last-close quotes"}
     (OUT / "DECAY_diagnostics.json").write_text(json.dumps(out, indent=1, default=float))

@@ -38,6 +38,7 @@ FRENCH_FILES = {
     "rev10_m": "10_Portfolios_Prior_1_0_CSV.zip",     # short-term (1-month) sort
     "ltr10_m": "10_Portfolios_Prior_60_13_CSV.zip",   # long-term (5-year) sort
     "mom10_d": "10_Portfolios_Prior_12_2_Daily_CSV.zip",  # daily momentum deciles
+    "mom6_d": "6_Portfolios_ME_Prior_12_2_Daily_CSV.zip",  # daily size x momentum (2 x 3): big-cap momentum, investable
     "ind49_m": "49_Industry_Portfolios_CSV.zip",
     "ind12_m": "12_Industry_Portfolios_CSV.zip",
     "ind49_d": "49_Industry_Portfolios_daily_CSV.zip",
@@ -137,6 +138,9 @@ def make_rf_daily() -> pd.DataFrame:
     rf = ((1 + rf_m.reindex(key).values) ** (1 / n.values) - 1)
     out = pd.DataFrame({"RF": rf, "source": "French monthly RF spread over trading days"}, index=days)
     irx = yf.download("^IRX", start="2000-01-01", progress=False, auto_adjust=False)["Close"].squeeze().dropna() / 100
+    now = pd.Timestamp.now(tz="America/New_York")
+    cut = now.normalize().tz_localize(None) + (pd.Timedelta(days=1) if now.hour * 60 + now.minute >= 16 * 60 + 30 else pd.Timedelta(0))
+    irx = irx[irx.index < cut]                                       # completed sessions only
     ext = irx[irx.index > days[-1]]
     if len(ext):
         out = pd.concat([out, pd.DataFrame({"RF": (1 + ext) ** (1 / 252) - 1, "source": "^IRX 13-week T-bill yield"}, index=ext.index)])

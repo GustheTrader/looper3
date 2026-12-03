@@ -51,6 +51,9 @@ def load():
         import yfinance as yf
         tick = sorted(set(TIER) | {u for u, _ in UNDER.values()})
         d = yf.download(tick, start="2008-01-01", progress=False, auto_adjust=False)
+        now = pd.Timestamp.now(tz="America/New_York")
+        cut = now.normalize().tz_localize(None) + (pd.Timedelta(days=1) if now.hour * 60 + now.minute >= 16 * 60 + 30 else pd.Timedelta(0))
+        d = d[d.index < cut]                                         # completed sessions only
         d[["Open", "High", "Low", "Close", "Adj Close"]].to_pickle(f)
     return pd.read_pickle(f)
 
@@ -168,7 +171,8 @@ def signals(px, vol):
     return pd.DataFrame(sig), pd.DataFrame(kill), pd.DataFrame(iv), vix
 
 
-COST_SCALE = 0.55      # my bid/ask model charged ~1.7x what live chains quote for the same spreads (audit: cost check vs real quotes)
+COST_SCALE = 1.0       # bid/ask model vs real quotes for the same spreads: 0.94x on 7 spreads in live session quotes (2026-12-03),
+                       # 1.76x on 4 spreads in Friday-close quotes read on a weekend (2026-11-07). The larger, live sample is used.
 
 
 def run(px, vol, rf, cal, mode="master", iv_mult=1.0, start="2011-01-01", tenor=TENOR, exit_dte=EXIT_DTE, universe=None,

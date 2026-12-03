@@ -49,8 +49,7 @@ def main():
     g = growth(M[[P, C, "QQQ"]])
     d["dd"] = pack(g / g.cummax() - 1)
     d["test_ec"] = pack(growth(M.loc["2021-01-01":, [P, C, T, "QQQ", "BTC", "QQQ (4-EMA filter)", "BTC (4-EMA filter)"]]))
-    names = {"core": "Core (65%)", "vix_fade": "VIX spike fade", "ff_calendars": "FF calendars (master execution)", "carry": "Funding carry",
-             "momentum_ls": "Momentum L/S"}
+    names = {"core": "Core (65%)", "vix_fade": "VIX spike fade", "ff_calendars": "FF calendars (master execution)", "carry": "Funding carry"}
     d["sleeves"] = pack(growth(SL[list(names)[1:]].rename(columns=names)))
     yr = (1 + M[[P, C, "QQQ"]]).groupby(M.index.year).prod() - 1
     d["years"] = {"labels": [str(y) for y in yr.index], "series": {c: [round(float(v), 4) for v in yr[c]] for c in yr.columns}}
@@ -264,6 +263,7 @@ def main():
                   "facts": DS["facts"], "liquid": DS["liquid_universe"], "by_ticker": DS["results"]["G deck entries, no kill/target, MASTER fills"]["by_ticker"],
                   "ec": pack(growth(((1 + DD_[show]).resample("ME").prod() - 1)))}
     d["decay_diag"] = json.loads((RES / "DECAY_diagnostics.json").read_text())
+    d["mom"] = json.loads((RES / "MOM_validation.json").read_text())
     # ---------- investor profiles: same tested core + trading sleeves at different risk levels
     def _pstat(r):
         o = {}
@@ -275,9 +275,16 @@ def main():
                       "dd_daily": m_["max_dd"], "worst_year": float(yr_[yr_.index > 2015].min()), "best_year": float(yr_.max()),
                       "years_up": int((yr_[(yr_.index > 2015) & (yr_.index < 2026)] > 0).sum()), "years": int(((yr_.index > 2015) & (yr_.index < 2026)).sum())}
         return o
-    PW = {"steady": {"core": 0.40, "vix_fade": 0.20, "ff_calendars": 0.20, "carry": 0.10, "momentum_ls": 0.10},
-          "balanced": {k: v for k, v in WCH["weights"].items() if v > 0 and k != "decay"},
-          "assertive": {"core": 0.80, "vix_fade": 0.085, "ff_calendars": 0.06, "carry": 0.03, "momentum_ls": 0.025}}
+    _bw = {k: v for k, v in WCH["weights"].items() if v > 0 and k != "decay"}
+    def _scale(core_share):                                   # trading sleeves in the Balanced proportions, VIX fade capped at 20%
+        tr = {k: v for k, v in _bw.items() if k != "core"}; tot = sum(tr.values()); w = {k: v / tot * (1 - core_share) for k, v in tr.items()}
+        spare = 0.0
+        for k in list(w):                                    # no single trading sleeve above 20% of the account
+            if w[k] > 0.20:
+                spare += w[k] - 0.20; w[k] = 0.20
+        w["prediction"] = w.get("prediction", 0.0) + spare      # the excess waits in T-bills ("prediction" sleeve = T-bills)
+        return {"core": core_share, **{k: v for k, v in w.items() if v > 0}}
+    PW = {"steady": _scale(0.40), "balanced": _bw, "assertive": _scale(0.80)}
     for k_, w_ in PW.items():
         assert abs(sum(w_.values()) - 1) < 1e-9, (k_, sum(w_.values()))
         assert w_["vix_fade"] * 0.5 <= 0.10 + 1e-12, "short-VIX notional above 10% of the account"

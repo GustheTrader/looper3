@@ -75,3 +75,10 @@ Re-run order: `fetch_perps.py`, `../momentum/fetch_data.py rf`, `study_carry.py`
 Balanced 65% / Assertive 80%, each respecting every sleeve cap), what to own, a four-step build, rules per sleeve, today's
 desk, risk limits, evidence, optional sleeves, risks and verification. `python build_cf_page.py research` builds the full
 research log page from `cf_research.html`.
+
+## Momentum long/short validation (`validate_momentum.py` -> `MOM_validation.json`)
+Source block, daily vs monthly formation, UMD, look-ahead, an S&P 500 stock-level rebuild, a large-cap-only version
+(French 2x3 size-momentum, no survivorship bias), the MTUM-SPY ETF proxy, crash years, cost and margin. The textbook
+all-cap decile spread holds up historically but an investable large-cap version earned +2.6%/yr since 2000 and +1.5% in
+2021-26 (not significant). The sleeve now uses the large-cap series and the 2015-20 weight rule gives it 0%
+(VIX fade 15%, FF 15%, carry 5%). Data fetchers drop today's row until the session has closed (16:30 New York).

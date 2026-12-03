@@ -51,9 +51,28 @@ def main():
         s = yf.download("SPCX", start="2026-01-01", auto_adjust=True, progress=False)["Close"]   # SpaceX, listed 2026-06-12
         (s.iloc[:, 0] if hasattr(s, "columns") else s).rename("SPCX").to_frame().to_csv(DATA / "spcx_d.csv")
     apply_cboe_official()
-    for f in DATA.glob("*.csv"):
+    drop_partial_day()
+    for f in DATA.glob("*_d.csv"):
         x = pd.read_csv(f, index_col=0, parse_dates=True)
         print(f.name, x.shape, x.index[0].date(), x.index[-1].date())
+
+
+def session_cutoff():
+    """First date that is NOT a completed US session: today until 16:30 New York time, tomorrow after."""
+    now = pd.Timestamp.now(tz="America/New_York")
+    today = now.normalize().tz_localize(None)
+    return today if now.hour * 60 + now.minute < 16 * 60 + 30 else today + pd.Timedelta(days=1)
+
+
+def drop_partial_day():
+    """Yahoo returns a live, mid-session price for today while the market is open. Keep completed sessions only."""
+    cut = session_cutoff()
+    for f in DATA.glob("*_d.csv"):
+        x = pd.read_csv(f, index_col=0, parse_dates=True)
+        n = int((x.index >= cut).sum())
+        if n:
+            x[x.index < cut].to_csv(f)
+            print(f"{f.name}: dropped {n} row(s) on/after {cut.date()} (session not complete)")
 
 
 def apply_cboe_official():

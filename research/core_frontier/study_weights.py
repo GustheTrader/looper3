@@ -31,6 +31,8 @@ CANDIDATES = {
     "W7 decay 5% (3% risk) for momentum": {**_B, "momentum_ls": 0.00, "decay": 0.05, "decay_key": "G3"},
     "W8 decay 5% (5% risk) for carry":    {**_B, "carry": 0.00, "decay": 0.05, "decay_key": "G2"},
     "W9 decay 10% (deck sizing) for carry+mom": {**_B, "carry": 0.00, "momentum_ls": 0.00, "decay": 0.10, "decay_key": "G"},
+    "W10 no momentum, carry 10%":    {**_B, "momentum_ls": 0.00, "carry": 0.10},
+    "W11 no momentum, FF 15%":       {**_B, "momentum_ls": 0.00, "ff_calendars": 0.15},
 }
 
 

@@ -69,8 +69,8 @@ h3.sub{margin:22px 0 8px;font-size:1.02rem;color:var(--ink)}
     <h2>3 · Build it in four steps</h2>
     <div class="step"><div class="n">1</div><div><h3>Fund the core (day 1)</h3>
       <p>Buy the core in your chosen proportion, but only the holdings whose EMA signal is on today (see "Signals today"; a holding whose signal is off waits in T-bills): Bitcoin and Ethereum in spot (or spot ETFs), the hard-asset and space ETFs, and the gold put-spread sleeve. Set each position by the EMA signal: full size when price is above all four EMAs (20, 50, 100, 200), proportionally less with each one it loses, cash when below all four. Needs: a brokerage account with ETFs and options approval for defined-risk spreads, plus a crypto venue.</p></div></div>
-    <div class="step"><div class="n">2</div><div><h3>Add the carry and momentum sleeves (week 1)</h3>
-      <p>Funding carry needs spot crypto plus a perpetual-futures account on a regulated or large venue; split it across at least two venues. Momentum long/short needs a margin account that can short. Both are market-neutral, so they can go on at any time.</p></div></div>
+    <div class="step"><div class="n">2</div><div><h3>Add the carry sleeve (week 1)</h3>
+      <p>Funding carry needs spot crypto plus a perpetual-futures account on a regulated or large venue; split it across at least two venues. It is market-neutral, so it can go on at any time; it simply sits in T-bills while funding is too low.</p></div></div>
     <div class="step"><div class="n">3</div><div><h3>Arm the event sleeves (weeks 2–4)</h3>
       <p>The VIX spike fade and the FF calendars wait for a signal, so there may be nothing to trade for weeks. Set the alerts (VIX, VIX3M, VVIX and the Forward Factor on SPY, QQQ, IWM and DIA), write the rules on the desk sheet below, and keep the cash for them in T-bills. <span id="ff_min"></span></p></div></div>
     <div class="step"><div class="n">4</div><div><h3>Run the routine</h3>
@@ -96,9 +96,7 @@ h3.sub{margin:22px 0 8px;font-size:1.02rem;color:var(--ink)}
         <div class="k">Entry</div><p>Per coin (50% Bitcoin, 50% Ethereum): buy spot and short the same notional of the perpetual while its trailing 7-day funding is more than 2% a year above T-bills, judged on the prior day.</p>
         <div class="k">Exit</div><p>Funding falls below that line: close both legs and hold T-bills. Each switch costs about 0.2%.</p>
         <div class="k">Guardrails</div><p>The price risk cancels; the exchange risk does not. No more than half the sleeve on one venue.</p></div>
-      <div class="card rule"><h3>Momentum long/short</h3>
-        <div class="k">Rule</div><p>Long the top decile of US stocks by 12-month momentum, short the bottom decile, scaled to 12% volatility.</p>
-        <div class="k">Role</div><p>Market-neutral; it moves independently of the core and the VIX sleeve.</p></div>
+<p>Market-neutral; it moves independently of the core and the VIX sleeve.</p></div>
       <div class="card rule"><h3>Working every option order</h3>
         <ol class="tight">
           <li>One combo order for the whole spread. Never leg in.</li>
@@ -166,6 +164,9 @@ h3.sub{margin:22px 0 8px;font-size:1.02rem;color:var(--ink)}
         <div class="tbl"><table id="t_decay_opt"><thead><tr><th>Version</th><th>2011–20 / yr</th><th>2021–26 / yr</th><th>Worst DD</th></tr></thead><tbody></tbody></table></div>
         <p class="muted" id="decay_note"></p></div>
     </div>
+    <div class="card"><h3>Momentum long/short (evaluated, not used)</h3>
+      <p id="mom_text"></p>
+      <div class="tbl"><table id="t_mom"><thead><tr><th>Momentum sleeve, 12% vol, above T-bills</th><th>2000–26 / yr</th><th>t-stat</th><th>2015–20 / yr</th><th>2021–26 / yr</th></tr></thead><tbody></tbody></table></div></div>
     <div class="card"><h3>Prediction-market model (paper only)</h3>
       <div class="tbl"><table id="t_pm"><thead><tr><th>15-min BTC up/down markets, last 60 days</th><th>Trades</th><th>Won</th><th>Avg price</th><th>Edge / contract</th><th>t-stat</th></tr></thead><tbody></tbody></table></div>
       <p class="muted">A Keltner-channel dip-buy tested on BTC itself, assuming the market prices "Up" at fair random-walk odds. Paper-trade against real Polymarket prices for at least three months before funding it.</p></div>
@@ -183,6 +184,7 @@ h3.sub{margin:22px 0 8px;font-size:1.02rem;color:var(--ink)}
       <div class="card"><h3>VIX fade vs real SVXY, year by year</h3><div class="chart"><canvas id="c_vv" aria-label="Yearly fade returns, model vs real SVXY"></canvas></div></div>
       <div class="card"><h3>Validation of the VIX sleeve</h3><div class="tbl"><table id="t_vv"><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody></tbody></table></div></div>
     </div>
+    <div class="card"><h3>Validation of the momentum long/short</h3><div class="tbl"><table id="t_momv"><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody></tbody></table></div></div>
     <div class="tbl"><table id="t_numaudit"><thead><tr><th>#</th><th>Check</th><th>Result</th><th>Status</th></tr></thead><tbody></tbody></table></div>
     <p class="muted">Data: Ken French's library (CRSP deciles, factors), Yahoo Finance (ETFs, VIX family, crypto), CBOE official index closes, Deribit and Hyperliquid perpetual funding, live option chains for costs and the desk. Backtest October 2015 to <span id="last_date"></span>, monthly, net of trading costs and borrowing. 2021–26 is the period the rules were not tuned on. Option sleeves use modelled prices calibrated to real indices and live chains. Not investment advice.</p>
   </section>
@@ -216,8 +218,8 @@ function tables() {
       <div class="row"><span>Sharpe ratio</span><strong>${t.sharpe.toFixed(2)}</strong></div>
       <div class="row"><span>Years positive (2016–25)</span><strong>${r.full.years_up} of ${r.full.years}</strong></div>
       <div class="row"><span>Full period CAGR</span><strong>${pct(r.full.cagr)}</strong></div></div>`; }).join("");
-  const names = { core: "Growth core", vix_fade: "VIX spike fade", ff_calendars: "FF calendars", carry: "Funding carry", momentum_ls: "Momentum long/short" };
-  document.querySelector("#t_alloc tbody").innerHTML = Object.keys(names).map(k =>
+  const names = { core: "Growth core", vix_fade: "VIX spike fade", ff_calendars: "FF calendars", carry: "Funding carry", momentum_ls: "Momentum long/short", prediction: "T-bill reserve" };
+  document.querySelector("#t_alloc tbody").innerHTML = Object.keys(names).filter(k => ["steady", "balanced", "assertive"].some(p => (PR[p].weights[k] || 0) > 0)).map(k =>
     `<tr class="${k === "core" ? "hl" : ""}"><td>${names[k]}</td>${["steady", "balanced", "assertive"].map(p => `<td>${pct(PR[p].weights[k] || 0, k === "vix_fade" ? 1 : 1)}</td>`).join("")}</tr>`).join("");
   document.getElementById("fit").innerHTML = ["steady", "balanced", "assertive"].map(k => `<li><strong>${fit[k][0]}:</strong> ${fit[k][2]}</li>`).join("") +
     `<li><strong>Stepping up:</strong> Steady to Balanced adds ${((PR.balanced.test.cagr - PR.steady.test.cagr) * 100).toFixed(1)} points of return a year and ${(Math.abs(PR.balanced.test.dd_month - PR.steady.test.dd_month) * 100).toFixed(0)} points of worst drawdown; Balanced to Assertive adds ${((PR.assertive.test.cagr - PR.balanced.test.cagr) * 100).toFixed(1)} points and ${(Math.abs(PR.assertive.test.dd_month - PR.balanced.test.dd_month) * 100).toFixed(0)} points. Start one level lower than you think you need and step up after a full quarter of following the rules.</li>`;
@@ -232,8 +234,7 @@ function tables() {
     ["core", "Growth core: crypto, hard assets, energy, space", "Long-term growth; EMA-ensemble switch to cash in downtrends"],
     ["vix_fade", "VIX spike fade", "Sells volatility after a panic has peaked"],
     ["ff_calendars", "FF calendars", "Calendar spreads that profit when near-term volatility is rich; most of the payoff arrives in stress years"],
-    ["carry", "Funding carry", "Market-neutral crypto income"],
-    ["momentum_ls", "Momentum long/short", "Market-neutral stock factor"]];
+    ["carry", "Funding carry", "Market-neutral crypto income"]].filter(([k]) => W[k] > 0);
   document.querySelector("#t_sleeves tbody").innerHTML = rows.map(([k, n, role]) =>
     `<tr class="${k === "core" ? "hl" : ""}"><td>${n}</td><td>${pct(W[k], 0)}</td><td style="text-align:left;white-space:normal;min-width:220px">${role}</td><td>${pct(ST[k].cagr)}</td><td>${ST[k].sharpe == null || isNaN(ST[k].sharpe) ? "—" : ST[k].sharpe.toFixed(2)}</td><td>${pct(ST[k].max_dd, 0)}</td></tr>`).join("");
   const coreNames = { btc_tilt: ["Bitcoin", "EMA ensemble, cash below"], eth_tilt: ["Ethereum", "EMA ensemble, cash below"],
@@ -267,7 +268,7 @@ function tables() {
   document.querySelector("#t_routine tbody").innerHTML = [
     ["Every day, after the close", "Refresh the EMA votes, VIX / VIX3M / VVIX, Forward Factor on the four ETFs, and perpetual funding. Act on any signal at the next day's open."],
     ["Every week", "Check funding against T-bills for the carry sleeve; review open FF calendars against the 0.15 exit; look at margin use."],
-    ["Every month end", "Rebalance to the profile split (or when either side drifts 5 points); roll the gold put spread into calls; refresh the hard-asset rankings and the momentum portfolio."],
+    ["Every month end", "Rebalance to the profile split (or when either side drifts 5 points); roll the gold put spread into calls; refresh the hard-asset rankings."],
     ["Every quarter", "Re-check limits and the review triggers; confirm each sleeve is within its backtest range; move to a different profile if your situation has moved."]]
     .map(r => `<tr><td style="text-align:left;white-space:normal;min-width:150px"><strong>${r[0]}</strong></td><td style="text-align:left;white-space:normal;min-width:300px">${r[1]}</td></tr>`).join("");
 
@@ -286,7 +287,7 @@ function tables() {
   document.querySelector("#t_limits tbody").innerHTML = [
     ["Bitcoin / Ethereum in the core", "≤ 0.35× / ≤ 0.15× of core capital"], ["Core gross exposure", "≤ 6× core capital, 40% volatility target"],
     ["Short-VIX exposure", "≤ 10% of the account"], ["Margin use", "≤ 70%; de-lever at 80%"], ["FF calendars", "4–10% of the sleeve each; 20% of the sleeve in cash"],
-    ["Carry", "≤ half the sleeve on one venue"], ["Per-trade risk, prediction trades", "0.5–1%, at most 5 open, −3% daily loss limit"], ["Split", "Rebalance monthly or at a 5-point drift"]]
+    ["Carry", "≤ half the sleeve on one venue"], ["Per-trade risk, prediction trades", "0.5–1%, at most 5 open, −3% daily loss limit"], ["Any one trading sleeve", "≤ 20% of the account (excess held in T-bills)"], ["Split", "Rebalance monthly or at a 5-point drift"]]
     .map(r => `<tr><td style="text-align:left;white-space:normal">${r[0]}</td><td style="text-align:left;white-space:normal">${r[1]}</td></tr>`).join("");
   document.querySelector("#t_stress tbody").innerHTML = [["March-2020-style crypto crash day", pct(STATS.stress_crypto_crash_total, 1)], ["VIX futures double in a day", pct(STATS.stress_vix_double_total, 1)],
     ["An exchange fails while the carry sleeve is fully on", `up to ${pct(W.carry, 0)} of the account (half if split over two venues)`]]
@@ -326,6 +327,10 @@ function tables() {
   document.querySelector("#t_decay_opt tbody").innerHTML = [["G ", "Deck sizing (10% of the sleeve per trade)"], ["G2 ", "5% per trade"], ["G3 ", "3% per trade"]].map(([n, l]) => { const r = dk_(n);
     return `<tr><td>${l}</td><td>${pct(r.design.cagr, 0)}</td><td>${pct(r.test.cagr, 0)}</td><td>${pct(Math.min(r.design.max_dd, r.test.max_dd), 0)}</td></tr>`; }).join("");
   document.getElementById("decay_note").textContent = `Off by default: it behaves like a bet on rising stocks (it lost ${pct(Math.abs(dk_("G ").yearly["2022"]), 0)} in 2022, when the bear ETFs rallied). A 10% weight lifts 2021–26 CAGR by about ${((wd.test_cagr - wb.test_cagr) * 100).toFixed(1)} points but deepens the worst year to ${pct(wd.test_worst_year, 0)}. If used, keep it at 5% of the account or less, at 3–5% risk per trade.`;
+  const MV = DATA.mom, A_ = MV.M8_performance, B_ = MV.M5b_big_caps.scaled_sleeve;
+  document.getElementById("mom_text").textContent = `Long the stocks with the strongest 12-month returns (skipping the last month), short the weakest, scaled to 12% volatility. The textbook all-cap version earned ${pct(MV.M8_performance["1927-2026"].cagr)} a year above T-bills over 1927–2026, but an investable large-cap version earned only ${pct(B_["2000-2026"].cagr)} a year since 2000 and ${pct(B_["2021-2026"].cagr)} in 2021–26 (not statistically different from zero). A momentum ETF (MTUM) beat SPY by only ${pct(MV.M6_etf_proxy.mtum_minus_spy_ann)} a year since 2013. The mix rule left it out.`;
+  document.querySelector("#t_mom tbody").innerHTML = [["All-cap top vs bottom decile (textbook)", A_["2000-2026"], A_["2015-10..2020"], A_["2021-2026"]], ["Large caps only, top vs bottom 30% (investable)", B_["2000-2026"], B_["2015-10..2020"], B_["2021-2026"]]]
+    .map(([l, a, b, c]) => `<tr><td style="text-align:left;white-space:normal;min-width:200px">${l}</td><td>${pct(a.cagr)}</td><td>${a.t_stat.toFixed(1)}</td><td>${pct(b.cagr)}</td><td>${pct(c.cagr)}</td></tr>`).join("");
   const pmr = STATS.pm.results;
   document.querySelector("#t_pm tbody").innerHTML = pmr.map((r, i) =>
     `<tr class="${i === 1 ? "hl" : ""}"><td style="white-space:normal">${r.label}</td><td>${r.n}</td><td>${pct(r.win_rate, 0)}</td><td>${(100 * r.avg_price).toFixed(1)}¢</td><td class="${r.edge_per_contract >= 0 ? "pos" : "neg"}">${(100 * r.edge_per_contract).toFixed(1)}¢</td><td>${r.edge_t.toFixed(1)}</td></tr>`).join("");
@@ -341,6 +346,16 @@ function tables() {
     ["No look-ahead", "changing one day's VIX does not change that day's position"],
     ["Trading cost", `about ${pct(Object.values(VV.v6.drag_per_year)[0], 2)} a year, charged in the sleeve`]]
     .map(r => `<tr><td style="text-align:left">${r[0]}</td><td style="text-align:left;white-space:normal;min-width:220px">${r[1]}</td></tr>`).join("");
+  const f2 = MV.M2_formation["1963-2026"], sp = MV.M5_sp500_rebuild;
+  document.querySelector("#t_momv tbody").innerHTML = [["Source", `${MV.M1_source.first_block}; parsed values match the raw file`],
+    ["Daily vs monthly formation (1963–2026)", `${pct(f2.daily_formed_ann)} vs ${pct(f2.monthly_formed_ann)} a year, correlation ${f2.corr.toFixed(2)}`],
+    ["vs Fama-French UMD factor", `correlation ${MV.M3_vs_UMD.corr.toFixed(2)}`],
+    ["No look-ahead", "the volatility scale uses data up to the prior day only"],
+    ["Crash protection", `2009: raw spread ${pct(MV.M7_crashes.year_2009.raw, 0)}, vol-scaled ${pct(MV.M7_crashes.year_2009.scaled, 0)}`],
+    ["Large caps only (investable, no survivorship bias)", `${pct(B_["2000-2026"].cagr)} a year 2000–26 (t ${B_["2000-2026"].t_stat.toFixed(1)}); ${pct(B_["2021-2026"].cagr)} in 2021–26`],
+    ["Rebuilt from S&P 500 stocks", `${pct(sp.net_ann)} a year net, ${(sp.monthly_turnover_per_leg * 100).toFixed(0)}% monthly turnover per leg (today's members only, so biased against the short side)`],
+    ["ETF proxy (MTUM − SPY, 2013+)", `${pct(MV.M6_etf_proxy.mtum_minus_spy_ann)} a year; daily correlation with the factor ${MV.M6_etf_proxy.corr_daily_with_wml.toFixed(2)}`]]
+    .map(r => `<tr><td style="text-align:left;white-space:normal;min-width:170px">${r[0]}</td><td style="text-align:left;white-space:normal;min-width:260px">${r[1]}</td></tr>`).join("");
   document.querySelector("#t_numaudit tbody").innerHTML = DATA.num_audit.map(c => `<tr><td>${c.id}</td><td style="text-align:left;white-space:normal;min-width:200px">${c.check}</td><td style="text-align:left;white-space:normal;min-width:280px">${c.detail}</td><td><span class="pill ${c.status === "PASS" ? "up" : c.status === "NOTE" ? "on" : "down"}">${c.status}</span></td></tr>`).join("");
 }
 

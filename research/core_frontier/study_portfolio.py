@@ -11,7 +11,7 @@ Trading sleeves (35%):
   weights of the trading sleeves come from results/WEIGHTS_choice.json (study_weights.py, chosen on 2015-20 only):
        VIX fade, funding carry (study_carry.py; T-bills before 2019-05), FF calendars (deck replay on SPY/QQQ/IWM/DIA
        with master execution, audit_ff.py), momentum L/S, prediction pilot (T-bills)
-   5%  Momentum L/S     market-neutral CRSP momentum, scaled to 12% volatility
+   Momentum L/S     big-cap momentum (top 30% minus bottom 30% of large US stocks), scaled to 12% volatility
    5%  Prediction model 15-minute BTC up/down markets, KC dip-buy (study_pm.py) -- PILOT:
                         no long history, held as T-bills in this backtest
 Each sleeve's idle capital earns T-bills. Rebalanced to the 65/35 split daily.
@@ -71,8 +71,11 @@ def main():
     ff_expo = pd.read_csv(OUT / "FFA_exposure.csv", index_col=0, parse_dates=True)[FF_KEY].reindex(idx).fillna(0.0)
     ff = (ff + 0.0).reindex(idx)
     ff = ff.fillna(rf.reindex(idx))
-    dec = pd.read_csv(ml.DATA / "mom10_d.csv", index_col=0, parse_dates=True)
-    wml = (dec["Hi PRIOR"] - dec["Lo PRIOR"]) - 2 * 12 * 0.35 * 10e-4 / 252 - 0.005 / 252
+    # Momentum L/S, INVESTABLE form (validate_momentum.py): big caps only (above NYSE median size), top 30% minus bottom
+    # 30% by 12-2 momentum, value-weighted (French 2x3 size-momentum portfolios). The all-cap decile spread overstates
+    # what a large-cap implementation earns.
+    six = pd.read_csv(ml.DATA / "mom6_d.csv", index_col=0, parse_dates=True)
+    wml = (six["BIG HiPRIOR"] - six["BIG LoPRIOR"]) - 2 * 12 * 0.35 * 10e-4 / 252 - 0.005 / 252
     vol = wml.rolling(126, min_periods=60).std().shift(1) * np.sqrt(252)
     mom_ex = (wml * (0.12 / vol).clip(upper=2.0)).reindex(idx).fillna(0)     # French data ends 2026-09: cash after
     mom = rf.reindex(idx) + mom_ex

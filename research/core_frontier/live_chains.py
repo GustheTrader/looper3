@@ -36,8 +36,22 @@ def implied(price, S, K, T, r, call):
         return np.nan
 
 
-def chain(tk, target_days, r=0.04, kind="put"):
-    """Quotes for the expiry nearest target_days, with our own IVs and deltas."""
+def chain(tk, target_days, r=0.04, kind="put", tries=4):
+    """Quotes for the expiry nearest target_days, with our own IVs and deltas. Retries with backoff (Yahoo rate-limits)."""
+    import time
+    for k in range(tries):
+        try:
+            c = _chain(tk, target_days, r, kind)
+            if len(c["quotes"]):
+                return c
+        except Exception:  # noqa: BLE001
+            if k == tries - 1:
+                raise
+        time.sleep(2 ** (k + 1))
+    return c
+
+
+def _chain(tk, target_days, r=0.04, kind="put"):
     import yfinance as yf
     t = yf.Ticker(tk)
     S = float(t.history(period="5d")["Close"].dropna().iloc[-1])
