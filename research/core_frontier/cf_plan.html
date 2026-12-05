@@ -95,7 +95,8 @@ h3.sub{margin:22px 0 8px;font-size:1.02rem;color:var(--ink)}
       <div class="card rule"><h3>Funding carry</h3>
         <div class="k">Entry</div><p>Per coin (50% Bitcoin, 50% Ethereum): buy spot and short the same notional of the perpetual while its trailing 7-day funding is more than 2% a year above T-bills, judged on the prior day.</p>
         <div class="k">Exit</div><p>Funding falls below that line: close both legs and hold T-bills. Each switch costs about 0.2%.</p>
-        <div class="k">Guardrails</div><p>The price risk cancels; the exchange risk does not. No more than half the sleeve on one venue.</p></div>
+        <div class="k">Guardrails</div><p>The price risk cancels; the exchange risk does not. No more than half the sleeve on one venue.</p>
+        <div class="k">Where to trade it</div><p id="carry_route"></p></div>
 <p>Market-neutral; it moves independently of the core and the VIX sleeve.</p></div>
       <div class="card rule"><h3>Working every option order</h3>
         <ol class="tight">
@@ -185,6 +186,7 @@ h3.sub{margin:22px 0 8px;font-size:1.02rem;color:var(--ink)}
       <div class="card"><h3>Validation of the VIX sleeve</h3><div class="tbl"><table id="t_vv"><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody></tbody></table></div></div>
     </div>
     <div class="card"><h3>Validation of the momentum long/short</h3><div class="tbl"><table id="t_momv"><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody></tbody></table></div></div>
+    <div class="card"><h3>Validation of the funding carry</h3><div class="tbl"><table id="t_carryv"><thead><tr><th>Check</th><th>Result</th></tr></thead><tbody></tbody></table></div></div>
     <div class="tbl"><table id="t_numaudit"><thead><tr><th>#</th><th>Check</th><th>Result</th><th>Status</th></tr></thead><tbody></tbody></table></div>
     <p class="muted">Data: Ken French's library (CRSP deciles, factors), Yahoo Finance (ETFs, VIX family, crypto), CBOE official index closes, Deribit and Hyperliquid perpetual funding, live option chains for costs and the desk. Backtest October 2015 to <span id="last_date"></span>, monthly, net of trading costs and borrowing. 2021–26 is the period the rules were not tuned on. Option sleeves use modelled prices calibrated to real indices and live chains. Not investment advice.</p>
   </section>
@@ -297,7 +299,7 @@ function tables() {
     ["Everything falls together", "In a liquidity crisis, correlations rise and the hedges can stall.", "The trading book is built from sleeves that are market-neutral or short-volatility-after-the-peak, and held at modest weight."],
     ["Volatility spike before the fade is on", `A VIX-doubling day costs about ${pct(STATS.stress_vix_double_total, 1)} of the portfolio.`, "Wait for contango and a 15% retreat from the high; VIX exposure capped at 10% of the account; stand aside when VVIX > 120."],
     ["Poor option fills", "Calendar spreads trade profitably in stress only if filled near mid; panic spreads can be 20–30% of the price.", "Combo orders, mid-plus-30% limit, 10:00–15:30 ET, no chasing."],
-    ["Exchange or counterparty failure", "Perpetual futures live on offshore venues.", "At most half the carry sleeve per venue; carry is only 5% of the account."],
+    ["Exchange or counterparty failure", "Perpetual futures live on offshore venues, and Deribit does not serve US residents.", "At most half the carry sleeve per venue; carry is only 5% of the account; US investors use the CME route."],
     ["Funding regime change", "Carry returns fell to below T-bills in 2025–26.", "It switches itself off below the 2%-over-T-bills line; weight kept small."],
     ["Model and data risk", "Option prices are modelled; some data series are proxies (SpaceX before listing, VIX futures).", "Costs measured on live chains; VIX sleeve validated against real SVXY; paper-trade sleeves before sizing up."],
     ["Backtest optimism", "Live results usually trail a backtest.", "Plan on the haircut rows in section 7, not the headline return."]]
@@ -355,6 +357,18 @@ function tables() {
     ["Large caps only (investable, no survivorship bias)", `${pct(B_["2000-2026"].cagr)} a year 2000–26 (t ${B_["2000-2026"].t_stat.toFixed(1)}); ${pct(B_["2021-2026"].cagr)} in 2021–26`],
     ["Rebuilt from S&P 500 stocks", `${pct(sp.net_ann)} a year net, ${(sp.monthly_turnover_per_leg * 100).toFixed(0)}% monthly turnover per leg (today's members only, so biased against the short side)`],
     ["ETF proxy (MTUM − SPY, 2013+)", `${pct(MV.M6_etf_proxy.mtum_minus_spy_ann)} a year; daily correlation with the factor ${MV.M6_etf_proxy.corr_daily_with_wml.toFixed(2)}`]]
+    .map(r => `<tr><td style="text-align:left;white-space:normal;min-width:170px">${r[0]}</td><td style="text-align:left;white-space:normal;min-width:260px">${r[1]}</td></tr>`).join("");
+  const KV = DATA.carry_val, k7 = KV.K7_stats, k3 = KV.K3_cme_basis, k2 = KV.K2_second_venue, k5 = KV.K5_sensitivity, k6 = KV.K6_tail;
+  document.getElementById("carry_route").textContent = `Deribit does not serve US residents. Outside the US: Deribit and similar venues (inverse, coin-margined perps shorted against coin you hold cannot be liquidated by a rally). In the US: the same trade on CME — hold spot bitcoin or ether (or a spot ETF) and short CME futures — which earned about ${pct(k3["BTC=F"].cme_carry_excess_ann)} a year over T-bills for bitcoin and ${pct(k3["ETH=F"].cme_carry_excess_ann)} for ether.`;
+  document.querySelector("#t_carryv tbody").innerHTML = [
+    ["Source data", `stored funding equals Deribit's live API (${KV.K1_source.hours_compared} hours, max gap ${KV.K1_source.max_abs_diff_stored_vs_live.toExponential(0)}); summing hourly rates matches Deribit's 8-hour rate (correlation ${KV.K1_source.corr_8h.toFixed(4)})`],
+    ["Rebuilt from hourly data, no look-ahead", "independent rebuild matches to 1e-15; a shock to one day's funding moves only the next day's signal (audit C1–C3)"],
+    ["Edge over T-bills", `${pct(k7.since_2019_05.excess_ann)} a year since May 2019 (t ${k7.since_2019_05.t_stat.toFixed(1)}); ${pct(k7["2021-26"].excess_ann)} in 2021–26; ${pct(k7["2024-26"].excess_ann)} in 2024–26 (t ${k7["2024-26"].t_stat.toFixed(1)}): the edge has faded`],
+    ["Second venue (Hyperliquid, mid-2023+)", `same rule: ${pct(k2.btc.carry_rule_on_hyperliquid.excess_ann)} (BTC) and ${pct(k2.eth.carry_rule_on_hyperliquid.excess_ann)} (ETH) a year over T-bills vs ${pct(k2.btc.carry_rule_on_deribit.excess_ann)} / ${pct(k2.eth.carry_rule_on_deribit.excess_ann)} on Deribit; daily correlation ${k2.btc.corr_daily.toFixed(2)}. Higher funding, more venue risk`],
+    ["Regulated market (CME basis)", `bitcoin futures traded ${pct(k3["BTC=F"].median_basis_ann)} a year above spot (median); a CME cash-and-carry earned about ${pct(k3["BTC=F"].cme_carry_excess_ann)} over T-bills (ether ${pct(k3["ETH=F"].cme_carry_excess_ann)}). Daily timing between CME and crypto closes makes single months noisy`],
+    ["Entry and exit cost", `perp premium over spot when the sleeve switched: about ${(KV.K4_entry_exit_premium.by_coin.BTC.mean_abs_premium_at_switch * 100).toFixed(2)}% (BTC); total per-switch cost assumed ${pct(KV.K4_entry_exit_premium.assumed_cost_per_switch, 1)} including fees`],
+    ["Cost sensitivity", `over T-bills since 2019: ${pct(k5["cost 0.1% | on above T-bills +2%"].full.excess_ann)} at 0.1% per switch, ${pct(k5["cost 0.2% | on above T-bills +2%"].full.excess_ann)} at 0.2%, ${pct(k5["cost 0.5% | on above T-bills +2%"].full.excess_ann)} at 0.5% — use low-fee venues and limit orders`],
+    ["Tail risk", `worst week ${pct(k6.worst_week)}; FTX month ${pct(k6.crises["FTX (Nov 2022)"])}; correlation with the core ${k7.corr_with_core.toFixed(2)}, with bitcoin ${k7.corr_with_btc.toFixed(2)}. A USD-margined short perp needs collateral for rallies of up to ${pct(k6.largest_rallies["BTC-USD"].max_7d, 0)} in a week (BTC)`]]
     .map(r => `<tr><td style="text-align:left;white-space:normal;min-width:170px">${r[0]}</td><td style="text-align:left;white-space:normal;min-width:260px">${r[1]}</td></tr>`).join("");
   document.querySelector("#t_numaudit tbody").innerHTML = DATA.num_audit.map(c => `<tr><td>${c.id}</td><td style="text-align:left;white-space:normal;min-width:200px">${c.check}</td><td style="text-align:left;white-space:normal;min-width:280px">${c.detail}</td><td><span class="pill ${c.status === "PASS" ? "up" : c.status === "NOTE" ? "on" : "down"}">${c.status}</span></td></tr>`).join("");
 }

@@ -264,6 +264,7 @@ def main():
                   "ec": pack(growth(((1 + DD_[show]).resample("ME").prod() - 1)))}
     d["decay_diag"] = json.loads((RES / "DECAY_diagnostics.json").read_text())
     d["mom"] = json.loads((RES / "MOM_validation.json").read_text())
+    d["carry_val"] = json.loads((RES / "CARRY_validation.json").read_text())
     # ---------- investor profiles: same tested core + trading sleeves at different risk levels
     def _pstat(r):
         o = {}

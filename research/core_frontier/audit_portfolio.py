@@ -267,6 +267,23 @@ def momentum_checks():
           f"weight {json.loads((RES / 'WEIGHTS_choice.json').read_text())['weights']['momentum_ls']:.0%} (2015-20 rule)", note=True)
 
 
+# ------------------------------------------------------------------ Y. funding carry
+def carry_validation_checks():
+    V = json.loads((RES / "CARRY_validation.json").read_text())
+    k1 = V["K1_source"]
+    check("Y1", "carry: stored funding equals Deribit's live API; hourly rates sum to Deribit's 8-hour rate",
+          k1["max_abs_diff_stored_vs_live"] < 1e-12 and k1["interest_8h_equals_sum_of_8_hourly"],
+          f"{k1['hours_compared']} hours compared, max diff {k1['max_abs_diff_stored_vs_live']:.1e}; sum of 8 hourly vs Deribit 8-hour rate: correlation {k1['corr_8h']:.4f}, median gap {k1['median_abs_diff_8h']:.0e}")
+    cme = V["K3_cme_basis"]["BTC=F"]
+    check("Y2", "carry premium also visible on the regulated CME (US route)", cme["cme_carry_excess_ann"] > 0,
+          f"CME bitcoin cash-and-carry about {cme['cme_carry_excess_ann']:+.1%}/yr over T-bills; ether {V['K3_cme_basis']['ETH=F']['cme_carry_excess_ann']:+.1%}; "
+          f"monthly correlation with Deribit funding {cme['corr_with_deribit_funding_monthly']:.2f} (noisy daily timing)", note=True)
+    st = V["K7_stats"]
+    check("Y3", "carry edge has faded: disclosed", True,
+          f"over T-bills: {st['since_2019_05']['excess_ann']:+.1%}/yr since 2019-05 (t {st['since_2019_05']['t_stat']:.1f}), {st['2021-26']['excess_ann']:+.1%} in 2021-26, "
+          f"{st['2024-26']['excess_ann']:+.1%} in 2024-26 (t {st['2024-26']['t_stat']:.1f}); Deribit is not available to US residents", note=True)
+
+
 # ------------------------------------------------------------------ G. page
 def page_checks():
     html = (HERE / "core_frontier.html").read_text()
@@ -292,6 +309,7 @@ def main():
     layer_checks(D, rf)
     new_sleeve_checks(D)
     momentum_checks()
+    carry_validation_checks()
     page_checks()
     n_fail = sum(c["status"] == "FAIL" for c in checks)
     n_note = sum(c["status"] == "NOTE" for c in checks)
