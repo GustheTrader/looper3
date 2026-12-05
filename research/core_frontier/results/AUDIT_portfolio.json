@@ -1,0 +1,301 @@
+{
+ "checks": [
+  {
+   "id": "D1",
+   "check": "inputs reach the last US close",
+   "status": "PASS",
+   "pass": true,
+   "detail": "ETF prices (SPY) 2026-12-04; VIX family 2026-12-04; hard assets / crypto (SPY) 2026-12-04; T-bill series 2026-12-04; Ken French momentum deciles 2026-09-30; Deribit funding (hourly) 2026-12-05 (expected 2026-12-04); stale: none"
+  },
+  {
+   "id": "D2",
+   "check": "known data gap: French momentum ends 2026-09-30",
+   "status": "NOTE",
+   "pass": true,
+   "detail": "momentum L/S sleeve is held in T-bills after 2026-09-30 (French publishes monthly with a lag); disclosed on the page"
+  },
+  {
+   "id": "D3",
+   "check": "daily T-bill series compounds to French monthly RF",
+   "status": "PASS",
+   "pass": true,
+   "detail": "max monthly error 3.0e-15"
+  },
+  {
+   "id": "D5",
+   "check": "portfolio runs to the last US close",
+   "status": "PASS",
+   "pass": true,
+   "detail": "portfolio ends 2026-12-04, ETF data ends 2026-12-04"
+  },
+  {
+   "id": "D4",
+   "check": "portfolio uses that T-bill series",
+   "status": "PASS",
+   "pass": true,
+   "detail": "max |CF rf - rf_daily| 3.4e-21"
+  },
+  {
+   "id": "C1",
+   "check": "carry sleeve rebuilt from hourly funding matches",
+   "status": "PASS",
+   "pass": true,
+   "detail": "max daily diff 2.7e-15; CAGR rebuilt 6.6971% vs published 6.6971% (2019-05-15 to 2026-12-04)"
+  },
+  {
+   "id": "C2",
+   "check": "on/off signal identical",
+   "status": "PASS",
+   "pass": true,
+   "detail": "BTC on-days 817 of 1901"
+  },
+  {
+   "id": "C3",
+   "check": "no look-ahead in the carry signal",
+   "status": "PASS",
+   "pass": true,
+   "detail": "bumping funding on 2022-06-01 leaves that day's signal at 1; next day moves 1->0"
+  },
+  {
+   "id": "C4",
+   "check": "portfolio uses the published carry series",
+   "status": "PASS",
+   "pass": true,
+   "detail": "max diff 3.4e-21"
+  },
+  {
+   "id": "C5",
+   "check": "carry = T-bills before funding history exists",
+   "status": "NOTE",
+   "pass": true,
+   "detail": "910 days 2015-10 .. 2019-05-14 held in T-bills (disclosed)"
+  },
+  {
+   "id": "P1",
+   "check": "portfolio = weights x sleeves",
+   "status": "PASS",
+   "pass": true,
+   "detail": "core 65%, vix_fade 15%, carry 5%, ff_calendars 15%, momentum_ls 0%, prediction 0%, decay 0%; max daily diff 1.6e-16"
+  },
+  {
+   "id": "P2",
+   "check": "trading bucket = the four trading sleeves / 35%",
+   "status": "PASS",
+   "pass": true,
+   "detail": "max diff 1.1e-16"
+  },
+  {
+   "id": "P3",
+   "check": "no missing values in the sleeves",
+   "status": "PASS",
+   "pass": true,
+   "detail": "2811 days 2015-10-01 .. 2026-12-04"
+  },
+  {
+   "id": "P4",
+   "check": "monthly series = compounded daily returns",
+   "status": "PASS",
+   "pass": true,
+   "detail": "max diff 1.6e-15"
+  },
+  {
+   "id": "P5a",
+   "check": "headline stats recomputed (2015-26)",
+   "status": "PASS",
+   "pass": true,
+   "detail": "cagr 0.3179 sharpe 1.2707 max_dd -0.1927 ann_vol 0.2202 worst_year -0.0569 | max diff 2.4e-15"
+  },
+  {
+   "id": "P6a",
+   "check": "CAGR bias from the partial last month is small",
+   "status": "NOTE",
+   "pass": true,
+   "detail": "month-count CAGR 31.79% vs exact-time CAGR 32.02%: the page counts the partial December as a full month, so its CAGRs are slightly low"
+  },
+  {
+   "id": "P5b",
+   "check": "headline stats recomputed (2021-26 test)",
+   "status": "PASS",
+   "pass": true,
+   "detail": "cagr 0.2042 sharpe 0.8162 max_dd -0.1927 ann_vol 0.2185 worst_year -0.0398 | max diff 2.3e-15"
+  },
+  {
+   "id": "P6b",
+   "check": "CAGR bias from the partial last month is small",
+   "status": "NOTE",
+   "pass": true,
+   "detail": "month-count CAGR 20.42% vs exact-time CAGR 20.71%: the page counts the partial December as a full month, so its CAGRs are slightly low"
+  },
+  {
+   "id": "P7",
+   "check": "daily vs month-end drawdown reported",
+   "status": "NOTE",
+   "pass": true,
+   "detail": "2021-26 max DD month-end -19.27% vs daily -23.29% (page labels each)"
+  },
+  {
+   "id": "L1",
+   "check": "trading-sleeve layer at 1x reproduces the portfolio",
+   "status": "PASS",
+   "pass": true,
+   "detail": "max diff 1.6e-16"
+  },
+  {
+   "id": "L2",
+   "check": "recommended 1.75x margin-capped layer rebuilt independently",
+   "status": "PASS",
+   "pass": true,
+   "detail": "test CAGR 24.1830% / DD -31.62% / avg lev 1.287\u00d7 vs published 24.1830% / -31.62% / 1.287\u00d7 | max diff 0.0e+00"
+  },
+  {
+   "id": "L3",
+   "check": "margin above the deck's 80% de-lever line only when VIX jumped past 50 within the day",
+   "status": "PASS",
+   "pass": true,
+   "detail": "ended above 70% on 4.4% of days; above 80% on 0 days (none). Never above 80%."
+  },
+  {
+   "id": "W1",
+   "check": "weights = best 2015-20 Calmar among the candidates (test period not used)",
+   "status": "PASS",
+   "pass": true,
+   "detail": "chosen W11 no momentum, FF 15% (2015-20 Calmar 4.32; next best 4.27); 2021-26 Calmar 1.06 vs 1.08 without FF"
+  },
+  {
+   "id": "F1",
+   "check": "FF sleeve = deck replay with master execution",
+   "status": "PASS",
+   "pass": true,
+   "detail": "series 'deck core: SPY QQQ IWM DIA | deck rules | master', max diff 3.4e-21"
+  },
+  {
+   "id": "V1",
+   "check": "VIX / VIX3M / VVIX = CBOE official closes",
+   "status": "PASS",
+   "pass": true,
+   "detail": "max diff 0.0e+00; 37 Yahoo values replaced (e.g. 2026-02-06 VIX 20.37 -> 17.76)"
+  },
+  {
+   "id": "V2",
+   "check": "VIX fade model vs the same days traded with real SVXY (-0.5x)",
+   "status": "PASS",
+   "pass": true,
+   "detail": "CAGR 6.45% model vs 6.23% real; max DD -21.9% vs -19.7%; per-trade correlation 0.98"
+  },
+  {
+   "id": "V3",
+   "check": "VIX-futures model vs real VIXY",
+   "status": "NOTE",
+   "pass": true,
+   "detail": "daily correlation 0.95; CAGR -47.0% model vs -47.7% real; real moves 0.76x the model (the model is more volatile)"
+  },
+  {
+   "id": "K1",
+   "check": "decay put spreads never lose more than the debit",
+   "status": "PASS",
+   "pass": true,
+   "detail": "2663 simulated trades, min return -100.0%"
+  },
+  {
+   "id": "K2",
+   "check": "decay sleeve is pointed the right way (bearish put spread gains when the ETP falls)",
+   "status": "PASS",
+   "pass": true,
+   "detail": "correlation of trade return with the ETP's move -0.74; (-1.0, -0.3]: +50%; (0.3, 5.0]: -47%"
+  },
+  {
+   "id": "K3",
+   "check": "one decay trade repriced by independent code",
+   "status": "PASS",
+   "pass": true,
+   "detail": "TECS 2011-07-12: 2.8322% by hand vs 2.8322% in the backtest"
+  },
+  {
+   "id": "K4",
+   "check": "decay entries fill the day after the signal",
+   "status": "PASS",
+   "pass": true,
+   "detail": "first trade TECS: signal 2011-07-11, filled 2011-07-12"
+  },
+  {
+   "id": "K5",
+   "check": "decay bid/ask model checked against live quotes",
+   "status": "NOTE",
+   "pass": true,
+   "detail": "model charged 1.01x the real quote for the same spreads (median over 7 spreads); costs scaled by 1.0"
+  },
+  {
+   "id": "K6",
+   "check": "decay signals also work with plain shares short (no options)",
+   "status": "PASS",
+   "pass": true,
+   "detail": "421 trades, +6.2% per trade after 10%/yr borrow (+8.7% in 2011-20, +4.1% in 2021-26)"
+  },
+  {
+   "id": "M1",
+   "check": "momentum source is French's value-weighted block and matches the raw file",
+   "status": "PASS",
+   "pass": true,
+   "detail": "Average Value Weighted Returns -- Daily"
+  },
+  {
+   "id": "M2",
+   "check": "momentum volatility scale has no look-ahead",
+   "status": "PASS",
+   "pass": true,
+   "detail": "a shock on one day moves the next day's scale, not the same day's"
+  },
+  {
+   "id": "M3",
+   "check": "momentum: investable large-cap version used, and its weak recent record disclosed",
+   "status": "NOTE",
+   "pass": true,
+   "detail": "large caps: +2.6%/yr 2000-26 (t 1.4), +1.5% in 2021-26; weight 0% (2015-20 rule)"
+  },
+  {
+   "id": "Y1",
+   "check": "carry: stored funding equals Deribit's live API; hourly rates sum to Deribit's 8-hour rate",
+   "status": "PASS",
+   "pass": true,
+   "detail": "96 hours compared, max diff 4.6e-17; sum of 8 hourly vs Deribit 8-hour rate: correlation 0.9998, median gap 4e-09"
+  },
+  {
+   "id": "Y2",
+   "check": "carry premium also visible on the regulated CME (US route)",
+   "status": "NOTE",
+   "pass": true,
+   "detail": "CME bitcoin cash-and-carry about +2.1%/yr over T-bills; ether +2.0%; monthly correlation with Deribit funding 0.35 (noisy daily timing)"
+  },
+  {
+   "id": "Y3",
+   "check": "carry edge has faded: disclosed",
+   "status": "NOTE",
+   "pass": true,
+   "detail": "over T-bills: +3.8%/yr since 2019-05 (t 7.1), +2.3% in 2021-26, -0.5% in 2024-26 (t -1.0); Deribit is not available to US residents"
+  },
+  {
+   "id": "G1",
+   "check": "no unfilled placeholders on the page",
+   "status": "PASS",
+   "pass": true,
+   "detail": "unfilled: none"
+  },
+  {
+   "id": "G2",
+   "check": "page statistics = CF_summary.json",
+   "status": "PASS",
+   "pass": true,
+   "detail": "test CAGR on page 20.4210%"
+  },
+  {
+   "id": "G3",
+   "check": "prose figures come from the facts table",
+   "status": "PASS",
+   "pass": true,
+   "detail": "106 figures filled at build time"
+  }
+ ],
+ "n_checks": 42,
+ "n_fail": 0,
+ "n_note": 10
+}

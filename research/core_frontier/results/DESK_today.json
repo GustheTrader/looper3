@@ -1,0 +1,128 @@
+{
+ "as_of": "2026-12-04",
+ "quotes": "last close (Friday quotes on a weekend)",
+ "weights": {
+  "core": 0.65,
+  "vix_fade": 0.15,
+  "carry": 0.05,
+  "ff_calendars": 0.15,
+  "momentum_ls": 0.0,
+  "prediction": 0.0,
+  "decay": 0.0
+ },
+ "ff": [
+  {
+   "ticker": "SPY",
+   "spot": 728.08,
+   "ff": -0.088,
+   "signal": false,
+   "front": "2026-12-31",
+   "back": "2027-02-26",
+   "strike": 728.0,
+   "front_iv": 0.1574,
+   "back_iv": 0.168,
+   "sell": "SPY 2026-12-31 728 C  bid 13.07 / ask 13.51",
+   "buy": "SPY 2027-02-26 728 C  bid 25.51 / ask 27.78",
+   "mid": 13.36,
+   "natural": 14.71,
+   "combo_width": 2.71,
+   "limit_max": 13.76,
+   "contracts_per_100k": 0,
+   "min_portfolio_for_1": 153000.0,
+   "debit_per_100k": 0.0,
+   "size_rule": "6% of the FF sleeve (VIX 21.7)",
+   "exit": "close when FF < 0.15, or 7 days before the front expiry; GTC limit at 2x the debit"
+  },
+  {
+   "ticker": "QQQ",
+   "spot": 654.41,
+   "ff": 0.041,
+   "signal": false,
+   "front": "2026-12-31",
+   "back": "2027-02-26",
+   "strike": 654.0,
+   "front_iv": 0.2619,
+   "back_iv": 0.2548,
+   "sell": "QQQ 2026-12-31 654 C  bid 19.20 / ask 19.54",
+   "buy": "QQQ 2027-02-26 654 C  bid 34.44 / ask 35.19",
+   "mid": 15.45,
+   "natural": 15.99,
+   "combo_width": 1.09,
+   "limit_max": 15.61,
+   "contracts_per_100k": 0,
+   "min_portfolio_for_1": 173000.0,
+   "debit_per_100k": 0.0,
+   "size_rule": "6% of the FF sleeve (VIX 21.7)",
+   "exit": "close when FF < 0.15, or 7 days before the front expiry; GTC limit at 2x the debit"
+  },
+  {
+   "ticker": "IWM",
+   "spot": 275.8,
+   "ff": -0.092,
+   "signal": false,
+   "front": "2026-12-31",
+   "back": "2027-02-19",
+   "strike": 275.0,
+   "front_iv": 0.175,
+   "back_iv": 0.1869,
+   "sell": "IWM 2026-12-31 275 C  bid 5.89 / ask 6.02",
+   "buy": "IWM 2027-02-19 275 C  bid 10.86 / ask 11.04",
+   "mid": 4.99,
+   "natural": 5.15,
+   "combo_width": 0.31,
+   "limit_max": 5.04,
+   "contracts_per_100k": 1,
+   "min_portfolio_for_1": 56000.0,
+   "debit_per_100k": 504.0,
+   "size_rule": "6% of the FF sleeve (VIX 21.7)",
+   "exit": "close when FF < 0.15, or 7 days before the front expiry; GTC limit at 2x the debit"
+  },
+  {
+   "ticker": "DIA",
+   "spot": 507.56,
+   "ff": -0.029,
+   "signal": false,
+   "front": "2026-12-31",
+   "back": "2027-02-19",
+   "strike": 510.0,
+   "front_iv": 0.1458,
+   "back_iv": 0.1487,
+   "sell": "DIA 2026-12-31 510 C  bid 6.55 / ask 8.25",
+   "buy": "DIA 2027-02-19 510 C  bid 13.65 / ask 15.60",
+   "mid": 7.22,
+   "natural": 9.05,
+   "combo_width": 3.65,
+   "limit_max": 7.77,
+   "contracts_per_100k": 1,
+   "min_portfolio_for_1": 86000.0,
+   "debit_per_100k": 777.0,
+   "size_rule": "6% of the FF sleeve (VIX 21.7)",
+   "exit": "close when FF < 0.15, or 7 days before the front expiry; GTC limit at 2x the debit"
+  }
+ ],
+ "vix_fade": {
+  "vix": 0.2167,
+  "vix3m": 0.2254,
+  "vix_10d_high": 0.2829,
+  "conditions": {
+   "VIX >= 25": false,
+   "contango (VIX < VIX3M)": true,
+   "VIX <= 85% of 10-day high": true
+  },
+  "entry_today": false
+ },
+ "carry": {
+  "BTC": {
+   "trailing_7d_funding_minus_tbills": -0.08414668385568147,
+   "on_tomorrow": false
+  },
+  "ETH": {
+   "trailing_7d_funding_minus_tbills": -0.05084332985689525,
+   "on_tomorrow": false
+  }
+ },
+ "decay_paper": {
+  "date": "2026-12-04",
+  "signals": []
+ }
+}
